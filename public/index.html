@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Judgment Roulette</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <main class="container">
+
+    <h1>⚖️ Judgment Roulette</h1>
+
+    <p class="subtitle">
+      Pick your filters. Let fate choose the judgment.
+    </p>
+
+    <section class="filters">
+
+      <label>
+        Court
+        <select id="court">
+          <option value="any">Any Court</option>
+          <option value="supremecourt">Supreme Court</option>
+          <option value="highcourts">High Courts</option>
+          <option value="delhi">Delhi High Court</option>
+          <option value="bombay">Bombay High Court</option>
+          <option value="kolkata">Calcutta High Court</option>
+          <option value="chennai">Madras High Court</option>
+          <option value="karnataka">Karnataka High Court</option>
+          <option value="kerala">Kerala High Court</option>
+        </select>
+      </label>
+
+      <label>
+        Category
+        <select id="category">
+          <option value="any">Any Category</option>
+          <option value="criminal">Criminal</option>
+          <option value="civil">Civil</option>
+          <option value="constitutional">Constitutional</option>
+          <option value="family">Family</option>
+          <option value="property">Property</option>
+          <option value="corporate">Corporate</option>
+          <option value="tax">Tax</option>
+          <option value="consumer">Consumer</option>
+          <option value="ip">Intellectual Property</option>
+          <option value="labour">Labour</option>
+          <option value="environment">Environment</option>
+          <option value="pil">PIL</option>
+        </select>
+      </label>
+
+      <label>
+        Time Period
+        <select id="period">
+          <option value="1y">Last 1 year</option>
+          <option value="3y">Last 3 years</option>
+          <option value="5y" selected>Last 5 years</option>
+          <option value="10y">Last 10 years</option>
+        </select>
+      </label>
+
+    </section>
+
+    <button id="spinButton">
+      🎲 Give Me a Judgment
+    </button>
+
+    <p id="loading" class="hidden">
+      Spinning the roulette...
+    </p>
+
+    <section id="result" class="result hidden">
+
+      <p class="label">YOUR JUDGMENT</p>
+
+      <h2 id="title"></h2>
+
+      <p>
+        <strong>Court:</strong>
+        <span id="courtResult"></span>
+      </p>
+
+      <p>
+        <strong>Date:</strong>
+        <span id="date"></span>
+      </p>
+
+      <p id="snippet"></p>
+
+      <a id="caseLink" target="_blank">
+        Read judgment →
+      </a>
+
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
