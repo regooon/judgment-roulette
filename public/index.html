@@ -1,28 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>Judgment Roulette</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
 </head>
+
 
 <body>
 
+    <!-- THEME TOGGLE -->
+
+    <div class="theme-toggle">
+
+        <button
+            id="lightMode"
+            type="button"
+        >
+            ☀️ Light
+        </button>
+
+        <button
+            id="darkMode"
+            type="button"
+        >
+            🌙 Dark
+        </button>
+
+    </div>
+
+
     <main class="container">
 
-        <h1>⚖️ Judgment Roulette</h1>
+
+        <!-- HEADER -->
+
+        <h1>
+            ⚖️ Judgment Roulette
+        </h1>
+
 
         <p class="subtitle">
             Let fate choose your next Indian judgment.
         </p>
 
 
+
         <!-- FILTERS -->
 
         <section class="filters">
+
 
             <!-- COURT -->
 
@@ -111,6 +151,7 @@
             </div>
 
 
+
             <!-- CATEGORY -->
 
             <div class="filter-group">
@@ -178,7 +219,8 @@
             </div>
 
 
-            <!-- TIME -->
+
+            <!-- TIME PERIOD -->
 
             <div class="filter-group">
 
@@ -200,7 +242,10 @@
                         Last 3 Years
                     </option>
 
-                    <option value="5y" selected>
+                    <option
+                        value="5y"
+                        selected
+                    >
                         Last 5 Years
                     </option>
 
@@ -215,6 +260,7 @@
         </section>
 
 
+
         <!-- BUTTONS -->
 
         <section class="button-row">
@@ -222,6 +268,7 @@
             <button
                 id="spinButton"
                 class="main-button"
+                type="button"
             >
                 🎲 Give Me a Judgment
             </button>
@@ -230,11 +277,13 @@
             <button
                 id="surpriseButton"
                 class="surprise-button"
+                type="button"
             >
                 ✨ Surprise Me
             </button>
 
         </section>
+
 
 
         <!-- LOADING -->
@@ -245,6 +294,7 @@
         >
             Finding a judgment...
         </div>
+
 
 
         <!-- RESULT -->
@@ -267,18 +317,24 @@
             <div class="case-info">
 
                 <span>
+
                     🏛️
+
                     <strong id="courtResult">
                         Court
                     </strong>
+
                 </span>
 
 
                 <span>
+
                     📅
+
                     <strong id="date">
                         Date
                     </strong>
+
                 </span>
 
             </div>
@@ -309,4 +365,5 @@
     <script src="script.js"></script>
 
 </body>
+
 </html>
