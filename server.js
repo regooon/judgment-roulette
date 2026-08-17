@@ -1,14 +1,3 @@
-// Judgment Roulette — server
-//
-// Why a server exists at all: Indian Kanoon's API needs a secret token sent
-// in an Authorization header, and their API doesn't allow direct browser
-// (CORS) calls. So this tiny Express app sits between your page and Indian
-// Kanoon, holds the token, and hands the browser back clean JSON.
-//
-// No token yet? The server runs in DEMO_MODE automatically, serving a
-// curated list of real, well-known Indian judgments so the site works out
-// of the box. Add IK_API_TOKEN to .env to switch to live, fully random data.
-
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
@@ -22,9 +11,8 @@ const DEMO_MODE = !IK_TOKEN;
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 
-// ---- Court / category vocab shared with the frontend --------------------
+// ---- Court / category vocab ----------------------------------------------
 
-// Indian Kanoon "doctypes" values for court filtering.
 const COURTS = {
   any: '',
   supremecourt: 'supremecourt',
@@ -46,8 +34,6 @@ const COURTS = {
   tribunals: 'tribunals',
 };
 
-// Case "type" translated into search keywords, since Indian Kanoon indexes
-// by full text / court rather than a fixed subject taxonomy.
 const CATEGORY_KEYWORDS = {
   any: '',
   criminal: '"criminal appeal" OR "criminal revision" OR IPC OR BNS',
@@ -65,7 +51,10 @@ const CATEGORY_KEYWORDS = {
 };
 
 const TIME_PRESETS = {
-  '1y': 1, '3y': 3, '5y': 5, '10y': 10,
+  '1y': 1,
+  '3y': 3,
+  '5y': 5,
+  '10y': 10,
 };
 
 function toIKDate(d) {
@@ -76,53 +65,101 @@ function toIKDate(d) {
 
 function buildDateRange({ period, fromYear, toYear }) {
   const today = new Date();
+
+  if (period === 'any') {
+    return {
+      fromdate: '01-01-1800',
+      todate: toIKDate(today),
+    };
+  }
+
   if (period === 'custom' && fromYear && toYear) {
     return {
       fromdate: `01-01-${fromYear}`,
       todate: `31-12-${toYear}`,
     };
   }
+
   const years = TIME_PRESETS[period] || 5;
+
   const from = new Date(today);
   from.setFullYear(from.getFullYear() - years);
-  return { fromdate: toIKDate(from), todate: toIKDate(today) };
+
+  return {
+    fromdate: toIKDate(from),
+    todate: toIKDate(today),
+  };
 }
 
 // ---- Live Indian Kanoon lookup -------------------------------------------
 
-async function fetchFromIndianKanoon({ court, category, period, fromYear, toYear }) {
+async function fetchFromIndianKanoon({
+  court,
+  category,
+  period,
+  fromYear,
+  toYear,
+}) {
   const doctype = COURTS[court] || '';
   const keywords = CATEGORY_KEYWORDS[category] || '';
-  const { fromdate, todate } = buildDateRange({ period, fromYear, toYear });
 
-  let queryParts = [];
-  if (keywords) queryParts.push(`(${keywords})`);
-  if (doctype) queryParts.push(`doctypes:${doctype}`);
+  const { fromdate, todate } = buildDateRange({
+    period,
+    fromYear,
+    toYear,
+  });
+
+  const queryParts = [];
+
+  if (keywords) {
+    queryParts.push(`(${keywords})`);
+  }
+
+  if (doctype) {
+    queryParts.push(`doctypes:${doctype}`);
+  }
+
   queryParts.push(`fromdate:${fromdate}`);
   queryParts.push(`todate:${todate}`);
   queryParts.push('sortby:mostrecent');
+
   const formInput = queryParts.join(' ');
 
-  // Try a handful of random pages within a plausible window; Indian Kanoon
-  // returns 10 results per page, so this samples across recent matches
-  // rather than always handing back page 0's top hit.
-  const pageAttempts = [0, ...Array.from({ length: 3 }, () => Math.floor(Math.random() * 15) + 1)];
+  const pageAttempts = [
+    0,
+    ...Array.from(
+      { length: 3 },
+      () => Math.floor(Math.random() * 15) + 1
+    ),
+  ];
 
   for (const pagenum of pageAttempts) {
-    const res = await fetch(`https://api.indiankanoon.org/search/?formInput=${encodeURIComponent(formInput)}&pagenum=${pagenum}`, {
-      method: 'POST',
-      headers: { Authorization: `Token ${IK_TOKEN}` },
-    });
+    const res = await fetch(
+      `https://api.indiankanoon.org/search/?formInput=${encodeURIComponent(
+        formInput
+      )}&pagenum=${pagenum}`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Token ${IK_TOKEN}`,
+        },
+      }
+    );
 
     if (!res.ok) {
       const text = await res.text();
-      throw new Error(`Indian Kanoon API error ${res.status}: ${text.slice(0, 300)}`);
+
+      throw new Error(
+        `Indian Kanoon API error ${res.status}: ${text.slice(0, 300)}`
+      );
     }
 
     const data = await res.json();
     const docs = data.docs || [];
+
     if (docs.length > 0) {
       const pick = docs[Math.floor(Math.random() * docs.length)];
+
       return {
         source: 'live',
         title: pick.title,
@@ -133,27 +170,81 @@ async function fetchFromIndianKanoon({ court, category, period, fromYear, toYear
       };
     }
   }
-  return null; // nothing found across all attempted pages
+
+  return null;
 }
 
-// ---- Demo lookup (no token configured) -----------------------------------
+// ---- Demo lookup ----------------------------------------------------------
 
-function fetchFromDemo({ court, category, period, fromYear, toYear }) {
-  const { fromdate, todate } = buildDateRange({ period, fromYear, toYear });
+function fetchFromDemo({
+  court,
+  category,
+  period,
+  fromYear,
+  toYear,
+  surprise,
+}) {
+  // SURPRISE ME = deliberately ignore all filters
+  if (surprise === 'true') {
+    const pick =
+      DEMO_JUDGMENTS[
+        Math.floor(Math.random() * DEMO_JUDGMENTS.length)
+      ];
+
+    return {
+      source: 'demo',
+      title: pick.title,
+      court: pick.courtName,
+      date: `${pick.year}`,
+      snippet: pick.blurb,
+      url: pick.searchUrl,
+    };
+  }
+
+  const { fromdate, todate } = buildDateRange({
+    period,
+    fromYear,
+    toYear,
+  });
+
   const fromY = parseInt(fromdate.split('-')[2], 10);
   const toY = parseInt(todate.split('-')[2], 10);
 
   const pool = DEMO_JUDGMENTS.filter((j) => {
-    const courtOk = court === 'any' || court === 'highcourts'
-      ? (court === 'any' || j.courtGroup === 'highcourts')
-      : (j.court === court || (court === 'any'));
-    const catOk = category === 'any' || j.categories.includes(category);
-    const yearOk = j.year >= fromY && j.year <= toY;
-    return courtOk && catOk && yearOk;
+    // Court filter
+    let courtOk = true;
+
+    if (court === 'supremecourt') {
+      courtOk = j.court === 'supremecourt';
+    } else if (court === 'highcourts') {
+      courtOk = j.courtGroup === 'highcourts';
+    } else if (court !== 'any') {
+      courtOk = j.court === court;
+    }
+
+    // Category filter
+    const categoryOk =
+      category === 'any' ||
+      j.categories.includes(category);
+
+    // Date filter
+    const yearOk =
+      j.year >= fromY &&
+      j.year <= toY;
+
+    return courtOk && categoryOk && yearOk;
   });
 
-  const finalPool = pool.length > 0 ? pool : DEMO_JUDGMENTS; // never dead-end the demo
-  const pick = finalPool[Math.floor(Math.random() * finalPool.length)];
+  // IMPORTANT:
+  // Do NOT fall back to the entire database.
+  // If nothing matches, return null.
+  if (pool.length === 0) {
+    return null;
+  }
+
+  const pick =
+    pool[Math.floor(Math.random() * pool.length)];
+
   return {
     source: 'demo',
     title: pick.title,
@@ -164,7 +255,7 @@ function fetchFromDemo({ court, category, period, fromYear, toYear }) {
   };
 }
 
-// ---- Routes ----------------------------------------------------------------
+// ---- Routes ---------------------------------------------------------------
 
 app.get('/api/meta', (req, res) => {
   res.json({
@@ -175,25 +266,88 @@ app.get('/api/meta', (req, res) => {
 });
 
 app.get('/api/judgment', async (req, res) => {
-  const { court = 'any', category = 'any', period = '5y', fromYear, toYear } = req.query;
+  const {
+    court = 'any',
+    category = 'any',
+    period = '5y',
+    fromYear,
+    toYear,
+    surprise = 'false',
+  } = req.query;
+
   try {
     if (DEMO_MODE) {
-      return res.json(fetchFromDemo({ court, category, period, fromYear, toYear }));
+      const result = fetchFromDemo({
+        court,
+        category,
+        period,
+        fromYear,
+        toYear,
+        surprise,
+      });
+
+      if (!result) {
+        return res.status(404).json({
+          error:
+            'No judgments match those filters. Try widening the date range or choosing another category.',
+        });
+      }
+
+      return res.json(result);
     }
-    const result = await fetchFromIndianKanoon({ court, category, period, fromYear, toYear });
+
+    // Surprise Me in live mode deliberately searches without
+    // category/court restrictions.
+    if (surprise === 'true') {
+      const result = await fetchFromIndianKanoon({
+        court: 'any',
+        category: 'any',
+        period: '10y',
+      });
+
+      if (!result) {
+        return res.status(404).json({
+          error: 'Could not find a judgment. Try again.',
+        });
+      }
+
+      return res.json(result);
+    }
+
+    const result = await fetchFromIndianKanoon({
+      court,
+      category,
+      period,
+      fromYear,
+      toYear,
+    });
+
     if (!result) {
-      return res.status(404).json({ error: 'No judgments matched those filters. Try widening the date range or category.' });
+      return res.status(404).json({
+        error:
+          'No judgments matched those filters. Try widening the date range or category.',
+      });
     }
+
     res.json(result);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Something went wrong fetching a judgment. Check the server logs.' });
+
+    res.status(500).json({
+      error:
+        'Something went wrong fetching a judgment. Check the server logs.',
+    });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`Judgment Roulette running at http://localhost:${PORT}`);
-  console.log(DEMO_MODE
-    ? 'Running in DEMO MODE (no IK_API_TOKEN set) — serving curated sample judgments.'
-    : 'Running in LIVE MODE — querying api.indiankanoon.org.');
+  console.log(
+    `Judgment Roulette running at http://localhost:${PORT}`
+  );
+
+  console.log(
+    DEMO_MODE
+      ? 'Running in DEMO MODE (no IK_API_TOKEN set) — serving curated sample judgments.'
+      : 'Running in LIVE MODE — querying api.indiankanoon.org.'
+  );
 });

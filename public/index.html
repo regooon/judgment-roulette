@@ -1,105 +1,312 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Judgment Roulette</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Judgment Roulette</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-  <main class="container">
+    <main class="container">
 
-    <h1>⚖️ Judgment Roulette</h1>
+        <h1>⚖️ Judgment Roulette</h1>
 
-    <p class="subtitle">
-      Pick your filters. Let fate choose the judgment.
-    </p>
+        <p class="subtitle">
+            Let fate choose your next Indian judgment.
+        </p>
 
-    <section class="filters">
 
-      <label>
-        Court
-        <select id="court">
-          <option value="any">Any Court</option>
-          <option value="supremecourt">Supreme Court</option>
-          <option value="highcourts">High Courts</option>
-          <option value="delhi">Delhi High Court</option>
-          <option value="bombay">Bombay High Court</option>
-          <option value="kolkata">Calcutta High Court</option>
-          <option value="chennai">Madras High Court</option>
-          <option value="karnataka">Karnataka High Court</option>
-          <option value="kerala">Kerala High Court</option>
-        </select>
-      </label>
+        <!-- FILTERS -->
 
-      <label>
-        Category
-        <select id="category">
-          <option value="any">Any Category</option>
-          <option value="criminal">Criminal</option>
-          <option value="civil">Civil</option>
-          <option value="constitutional">Constitutional</option>
-          <option value="family">Family</option>
-          <option value="property">Property</option>
-          <option value="corporate">Corporate</option>
-          <option value="tax">Tax</option>
-          <option value="consumer">Consumer</option>
-          <option value="ip">Intellectual Property</option>
-          <option value="labour">Labour</option>
-          <option value="environment">Environment</option>
-          <option value="pil">PIL</option>
-        </select>
-      </label>
+        <section class="filters">
 
-      <label>
-        Time Period
-        <select id="period">
-          <option value="1y">Last 1 year</option>
-          <option value="3y">Last 3 years</option>
-          <option value="5y" selected>Last 5 years</option>
-          <option value="10y">Last 10 years</option>
-        </select>
-      </label>
+            <!-- COURT -->
 
-    </section>
+            <div class="filter-group">
 
-    <button id="spinButton">
-      🎲 Give Me a Judgment
-    </button>
+                <label for="court">
+                    Court
+                </label>
 
-    <p id="loading" class="hidden">
-      Spinning the roulette...
-    </p>
+                <select id="court">
 
-    <section id="result" class="result hidden">
+                    <option value="any">
+                        Any Court
+                    </option>
 
-      <p class="label">YOUR JUDGMENT</p>
+                    <option value="supremecourt">
+                        Supreme Court
+                    </option>
 
-      <h2 id="title"></h2>
+                    <option value="highcourts">
+                        High Courts
+                    </option>
 
-      <p>
-        <strong>Court:</strong>
-        <span id="courtResult"></span>
-      </p>
+                    <option value="delhi">
+                        Delhi High Court
+                    </option>
 
-      <p>
-        <strong>Date:</strong>
-        <span id="date"></span>
-      </p>
+                    <option value="bombay">
+                        Bombay High Court
+                    </option>
 
-      <p id="snippet"></p>
+                    <option value="kolkata">
+                        Calcutta High Court
+                    </option>
 
-      <a id="caseLink" target="_blank">
-        Read judgment →
-      </a>
+                    <option value="chennai">
+                        Madras High Court
+                    </option>
 
-    </section>
+                    <option value="karnataka">
+                        Karnataka High Court
+                    </option>
 
-  </main>
+                    <option value="kerala">
+                        Kerala High Court
+                    </option>
 
-  <script src="script.js"></script>
+                    <option value="gujarat">
+                        Gujarat High Court
+                    </option>
+
+                    <option value="allahabad">
+                        Allahabad High Court
+                    </option>
+
+                    <option value="punjab">
+                        Punjab & Haryana High Court
+                    </option>
+
+                    <option value="rajasthan">
+                        Rajasthan High Court
+                    </option>
+
+                    <option value="madhyapradesh">
+                        Madhya Pradesh High Court
+                    </option>
+
+                    <option value="andhra">
+                        Andhra Pradesh High Court
+                    </option>
+
+                    <option value="patna">
+                        Patna High Court
+                    </option>
+
+                    <option value="gauhati">
+                        Gauhati High Court
+                    </option>
+
+                    <option value="tribunals">
+                        Tribunals
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- CATEGORY -->
+
+            <div class="filter-group">
+
+                <label for="category">
+                    Category
+                </label>
+
+                <select id="category">
+
+                    <option value="any">
+                        Any Category
+                    </option>
+
+                    <option value="criminal">
+                        Criminal
+                    </option>
+
+                    <option value="civil">
+                        Civil
+                    </option>
+
+                    <option value="constitutional">
+                        Constitutional
+                    </option>
+
+                    <option value="family">
+                        Family
+                    </option>
+
+                    <option value="property">
+                        Property
+                    </option>
+
+                    <option value="corporate">
+                        Corporate
+                    </option>
+
+                    <option value="tax">
+                        Tax
+                    </option>
+
+                    <option value="consumer">
+                        Consumer
+                    </option>
+
+                    <option value="ip">
+                        Intellectual Property
+                    </option>
+
+                    <option value="labour">
+                        Labour
+                    </option>
+
+                    <option value="environment">
+                        Environment
+                    </option>
+
+                    <option value="pil">
+                        PIL
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- TIME -->
+
+            <div class="filter-group">
+
+                <label for="period">
+                    Time Period
+                </label>
+
+                <select id="period">
+
+                    <option value="any">
+                        Any Time
+                    </option>
+
+                    <option value="1y">
+                        Last 1 Year
+                    </option>
+
+                    <option value="3y">
+                        Last 3 Years
+                    </option>
+
+                    <option value="5y" selected>
+                        Last 5 Years
+                    </option>
+
+                    <option value="10y">
+                        Last 10 Years
+                    </option>
+
+                </select>
+
+            </div>
+
+        </section>
+
+
+        <!-- BUTTONS -->
+
+        <section class="button-row">
+
+            <button
+                id="spinButton"
+                class="main-button"
+            >
+                🎲 Give Me a Judgment
+            </button>
+
+
+            <button
+                id="surpriseButton"
+                class="surprise-button"
+            >
+                ✨ Surprise Me
+            </button>
+
+        </section>
+
+
+        <!-- LOADING -->
+
+        <div
+            id="loading"
+            class="hidden"
+        >
+            Finding a judgment...
+        </div>
+
+
+        <!-- RESULT -->
+
+        <section
+            id="result"
+            class="result hidden"
+        >
+
+            <p class="result-label">
+                YOUR JUDGMENT
+            </p>
+
+
+            <h2 id="title">
+                Judgment Title
+            </h2>
+
+
+            <div class="case-info">
+
+                <span>
+                    🏛️
+                    <strong id="courtResult">
+                        Court
+                    </strong>
+                </span>
+
+
+                <span>
+                    📅
+                    <strong id="date">
+                        Date
+                    </strong>
+                </span>
+
+            </div>
+
+
+            <p
+                id="snippet"
+                class="snippet"
+            >
+                Judgment description will appear here.
+            </p>
+
+
+            <a
+                id="caseLink"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Read / Search Judgment →
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <script src="script.js"></script>
 
 </body>
 </html>
