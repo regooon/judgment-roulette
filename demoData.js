@@ -107,6 +107,7 @@ const RAW_CASES = [
   { title: "Githa Hariharan v. Reserve Bank of India", court: "supremecourt", courtName: "Supreme Court of India", year: 1999, categories: ["family", "constitutional"], blurb: "Held that a mother can be a natural guardian of a minor child even during the father's lifetime in appropriate circumstances." },
   { title: "Shabnam Hashmi v. Union of India", court: "supremecourt", courtName: "Supreme Court of India", year: 2014, categories: ["family"], blurb: "Recognised the right of prospective parents to adopt a child under the Juvenile Justice Act regardless of personal law." },
   { title: "Lata Singh v. State of Uttar Pradesh", court: "supremecourt", courtName: "Supreme Court of India", year: 2006, categories: ["family", "criminal"], blurb: "Held that an adult's choice to marry outside caste or community is protected and directed action against honour-based violence." },
+  { title: "Amardeep Singh v. Harveen Kaur", court: "supremecourt", courtName: "Supreme Court of India", year: 2017, categories: ["family"], blurb: "Held that the six-month period for a motion under Section 13B of the Hindu Marriage Act may be waived in appropriate circumstances." },
   { title: "Shakti Vahini v. Union of India", court: "supremecourt", courtName: "Supreme Court of India", year: 2018, categories: ["family", "criminal"], blurb: "Issued directions to prevent honour killings and protect couples from khap panchayat interference in marriage choices." },
 ];
 
